@@ -1,0 +1,2453 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "BiteX Restaurant Management API",
+    "version": "1.0.0",
+    "description": "REST documentation for the BiteX Web Engineering project. Use Authentication → Sign in to obtain a JWT; then click Authorize. Customer and administrator accounts have separate permissions. Start with read-only GET operations. POST/PUT/DELETE can change existing data. This is a demonstration payment recording system, not online payment processing."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Current BiteX server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Customer"
+    },
+    {
+      "name": "Admin – Dashboard & reports"
+    },
+    {
+      "name": "Admin – Orders & payments"
+    },
+    {
+      "name": "Admin – Menu management"
+    },
+    {
+      "name": "Admin – Customers & feedback"
+    },
+    {
+      "name": "System"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Check database connectivity",
+        "description": "Health check without exposing database credentials.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "operationId": "get_health"
+      }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Create customer account",
+        "description": "Registers a customer and returns a JWT. Admin registration is not public.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_auth_signup"
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Sign in and get JWT",
+        "description": "Use your existing customer or administrator credentials. Copy only the returned token into Authorize.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_auth_login"
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Read own account",
+        "description": "Requires a valid JWT. Returns public account fields only.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_auth_me"
+      }
+    },
+    "/api/bitex/customer/menu": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "List available foods and combos",
+        "description": "Requires a customer JWT. Unavailable items are excluded.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_customer_menu"
+      }
+    },
+    "/api/bitex/customer/orders": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "List my orders",
+        "description": "Requires a customer JWT. The authenticated customer can see only their own order history.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerOrder"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_customer_orders"
+      },
+      "post": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Place an order",
+        "description": "Requires a customer JWT. A cart can contain at most 100 total units, with each item/deal ID appearing only once per type. Prices are determined by the database; creates order, line items and Pending payment atomically. Card payments are recorded, not processed online. Running this operation creates a real record.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_bitex_customer_orders"
+      }
+    },
+    "/api/bitex/customer/feedback": {
+      "post": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Submit feedback",
+        "description": "Requires a customer JWT. Creates a customer feedback record.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_bitex_customer_feedback"
+      }
+    },
+    "/api/bitex/admin/overview": {
+      "get": {
+        "tags": [
+          "Admin – Dashboard & reports"
+        ],
+        "summary": "Get dashboard overview",
+        "description": "Requires an administrator JWT. Paid revenue excludes cancelled orders and uses the latest recorded payment status.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_admin_overview"
+      }
+    },
+    "/api/bitex/admin/reports": {
+      "get": {
+        "tags": [
+          "Admin – Dashboard & reports"
+        ],
+        "summary": "Get daily or monthly sales report",
+        "description": "Requires an administrator JWT. Daily: last 30 days. Monthly: last 12 months. Values exclude cancelled orders.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "monthly"
+              ],
+              "default": "daily"
+            }
+          }
+        ],
+        "operationId": "get_api_bitex_admin_reports"
+      }
+    },
+    "/api/bitex/admin/orders": {
+      "get": {
+        "tags": [
+          "Admin – Orders & payments"
+        ],
+        "summary": "List all orders",
+        "description": "Requires an administrator JWT. Includes line items, fulfillment, contact and latest payment record.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminOrder"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_admin_orders"
+      }
+    },
+    "/api/bitex/admin/orders/{id}/status": {
+      "put": {
+        "tags": [
+          "Admin – Orders & payments"
+        ],
+        "summary": "Update order status",
+        "description": "Requires an administrator JWT. Changes the selected order; ID 3 means Delivered or Collected for takeaway.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderStatusRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "put_api_bitex_admin_orders_id_status"
+      }
+    },
+    "/api/bitex/admin/orders/{id}/payment": {
+      "put": {
+        "tags": [
+          "Admin – Orders & payments"
+        ],
+        "summary": "Update payment record",
+        "description": "Requires an administrator JWT. Mark Paid only when the payment has actually been received. Does not charge a card.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentStatusRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "put_api_bitex_admin_orders_id_payment"
+      }
+    },
+    "/api/bitex/admin/catalog": {
+      "get": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "List food, combos and categories",
+        "description": "Requires an administrator JWT. Includes available and unavailable items.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_admin_catalog"
+      }
+    },
+    "/api/bitex/admin/photo": {
+      "post": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Upload a JPEG menu photo",
+        "description": "Requires an administrator JWT. Send a JPEG file (not a multipart form), no more than 1 MB. Returns an image_url to use when creating or editing an item.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "413": {
+            "$ref": "#/components/responses/HTTP413"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_bitex_admin_photo"
+      }
+    },
+    "/api/bitex/admin/food": {
+      "post": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Add food item",
+        "description": "Requires an administrator JWT. Creates a menu item. If adding a photo, upload it first and use the returned image_url.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodInput"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_bitex_admin_food"
+      }
+    },
+    "/api/bitex/admin/food/{id}": {
+      "put": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Edit food item",
+        "description": "Requires an administrator JWT. Replace editable fields. To restore a removed item, set availability_status to Available.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "put_api_bitex_admin_food_id"
+      },
+      "delete": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Remove food item from menu",
+        "description": "Requires an administrator JWT. Soft removal: sets Unavailable and retains historical orders.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "delete_api_bitex_admin_food_id"
+      }
+    },
+    "/api/bitex/admin/deal": {
+      "post": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Add combo",
+        "description": "Requires an administrator JWT. Creates a menu item. If adding a photo, upload it first and use the returned image_url.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComboInput"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_bitex_admin_deal"
+      }
+    },
+    "/api/bitex/admin/deal/{id}": {
+      "put": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Edit combo",
+        "description": "Requires an administrator JWT. Replace editable fields. To restore a removed item, set availability_status to Available.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComboInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "put_api_bitex_admin_deal_id"
+      },
+      "delete": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Remove combo from menu",
+        "description": "Requires an administrator JWT. Soft removal: sets Unavailable and retains historical orders.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "delete_api_bitex_admin_deal_id"
+      }
+    },
+    "/api/bitex/admin/categories": {
+      "post": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Add category",
+        "description": "Requires an administrator JWT. Creates a food category.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "409": {
+            "$ref": "#/components/responses/HTTP409"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        },
+        "operationId": "post_api_bitex_admin_categories"
+      }
+    },
+    "/api/bitex/admin/categories/{id}": {
+      "put": {
+        "tags": [
+          "Admin – Menu management"
+        ],
+        "summary": "Rename category",
+        "description": "Requires an administrator JWT. Preserves the category ID and its food relationships.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "put_api_bitex_admin_categories_id"
+      }
+    },
+    "/api/bitex/admin/customers": {
+      "get": {
+        "tags": [
+          "Admin – Customers & feedback"
+        ],
+        "summary": "List customer records",
+        "description": "Requires an administrator JWT. Includes contact, account and order summaries. Handle customer data privately.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_admin_customers"
+      }
+    },
+    "/api/bitex/admin/customers/{id}/orders": {
+      "get": {
+        "tags": [
+          "Admin – Customers & feedback"
+        ],
+        "summary": "Get customer order history",
+        "description": "Requires an administrator JWT. Returns the specified customer’s orders.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminOrder"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Record identifier",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1
+            }
+          }
+        ],
+        "operationId": "get_api_bitex_admin_customers_id_orders"
+      }
+    },
+    "/api/bitex/admin/feedback": {
+      "get": {
+        "tags": [
+          "Admin – Customers & feedback"
+        ],
+        "summary": "Read customer feedback",
+        "description": "Requires an administrator JWT. Returns submitted ratings and comments.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "500": {
+            "$ref": "#/components/responses/HTTP500"
+          }
+        },
+        "operationId": "get_api_bitex_admin_feedback"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use POST /api/auth/login and paste only the returned token here. Do not share login credentials or tokens."
+      }
+    },
+    "schemas": {
+      "Message": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Operation successful."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Example Customer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "customer@example.invalid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "admin"
+            ]
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1,
+            "nullable": true
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name",
+          "email",
+          "role",
+          "customer_id"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "example": "customer@example.invalid"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "maxLength": 72,
+            "description": "Maximum 72 UTF-8 bytes.",
+            "example": "replace-with-your-password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SignupRequest": {
+        "type": "object",
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Example Customer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 100,
+            "example": "new-customer@example.invalid"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 12,
+            "maxLength": 72,
+            "description": "At least 12 characters and no more than 72 UTF-8 bytes.",
+            "example": "replace-with-your-password"
+          }
+        },
+        "required": [
+          "full_name",
+          "email",
+          "password"
+        ]
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "token": {
+            "type": "string",
+            "description": "Signed JWT (expires in one hour). Keep this private. Paste the actual login token into Authorize.",
+            "example": "your-returned-jwt-token"
+          }
+        },
+        "required": [
+          "user",
+          "token"
+        ]
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "category_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Dessert"
+          }
+        },
+        "required": [
+          "category_id",
+          "category_name"
+        ]
+      },
+      "Food": {
+        "type": "object",
+        "properties": {
+          "food_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "category_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "food_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Burger"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Amount in PKR (whole rupees).",
+            "example": 300
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Freshly prepared burger"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true,
+            "example": "/bitex-assets/food/burger.webp"
+          },
+          "availability_status": {
+            "type": "string",
+            "enum": [
+              "Available",
+              "Unavailable"
+            ],
+            "example": "Available"
+          },
+          "category_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Fast Food"
+          }
+        },
+        "required": [
+          "food_id",
+          "category_id",
+          "food_name",
+          "price",
+          "availability_status",
+          "category_name"
+        ]
+      },
+      "Combo": {
+        "type": "object",
+        "properties": {
+          "deal_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "deal_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Burger Combo"
+          },
+          "deal_price": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Amount in PKR (whole rupees).",
+            "example": 300
+          },
+          "deal_description": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Burger, fries and cold drink"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true,
+            "example": "/bitex-assets/food/burger-combo.webp"
+          },
+          "availability_status": {
+            "type": "string",
+            "enum": [
+              "Available",
+              "Unavailable"
+            ],
+            "example": "Available"
+          }
+        },
+        "required": [
+          "deal_id",
+          "deal_name",
+          "deal_price",
+          "availability_status"
+        ]
+      },
+      "MenuResponse": {
+        "type": "object",
+        "properties": {
+          "foods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Food"
+            }
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Combo"
+            }
+          }
+        },
+        "required": [
+          "foods",
+          "deals"
+        ]
+      },
+      "OrderRequest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "food",
+                    "deal"
+                  ]
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647,
+                  "example": 1
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "example": 1
+                }
+              },
+              "required": [
+                "type",
+                "id",
+                "quantity"
+              ]
+            },
+            "example": [
+              {
+                "type": "food",
+                "id": 1,
+                "quantity": 1
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 20,
+            "pattern": "^\\+?[0-9 ()-]{7,20}$",
+            "example": "03000000000"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "Delivery",
+              "Takeaway"
+            ]
+          },
+          "delivery_address": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300,
+            "nullable": true,
+            "description": "Required for Delivery. Use null or omit for Takeaway.",
+            "example": "House 10, Example Street, Area"
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "Cash",
+              "Card"
+            ]
+          },
+          "discount_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Must be omitted or null. New discounts are not supported.",
+            "example": null
+          }
+        },
+        "required": [
+          "items",
+          "phone",
+          "order_type",
+          "payment_method"
+        ]
+      },
+      "OrderCreated": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "total": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "PKR; large SQL amounts may be returned as numeric strings.",
+            "example": 300
+          },
+          "discountAmount": {
+            "type": "integer",
+            "example": 0
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "Delivery",
+              "Takeaway"
+            ]
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "Cash",
+              "Card"
+            ]
+          },
+          "payment_status": {
+            "type": "string",
+            "enum": [
+              "Pending"
+            ]
+          }
+        },
+        "required": [
+          "orderId",
+          "total",
+          "order_type",
+          "payment_method",
+          "payment_status"
+        ]
+      },
+      "CustomerOrder": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "order_date": {
+            "type": "string",
+            "nullable": true,
+            "description": "Database-local date/time in YYYY-MM-DD HH:mm:ss format.",
+            "example": "2026-12-24 21:00:00"
+          },
+          "final_amount": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "PKR; large SQL amounts may be returned as numeric strings.",
+            "example": 300
+          },
+          "status_name": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Preparing",
+              "Delivered",
+              "Cancelled"
+            ],
+            "description": "Takeaway displays Delivered as Collected in the customer interface."
+          },
+          "discount_amount": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "Delivery",
+              "Takeaway",
+              null
+            ],
+            "nullable": true
+          },
+          "delivery_address": {
+            "type": "string",
+            "maxLength": 300,
+            "nullable": true,
+            "example": "Example street, area"
+          },
+          "contact_phone": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "example": "03000000000"
+          },
+          "payment_method": {
+            "type": "string",
+            "example": "Cash",
+            "nullable": true
+          },
+          "payment_status": {
+            "type": "string",
+            "example": "Pending",
+            "nullable": true
+          }
+        },
+        "required": [
+          "order_id",
+          "final_amount",
+          "status_name"
+        ]
+      },
+      "AdminOrder": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "order_date": {
+            "type": "string",
+            "nullable": true,
+            "description": "Database-local date/time in YYYY-MM-DD HH:mm:ss format.",
+            "example": "2026-12-24 21:00:00"
+          },
+          "final_amount": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "PKR; large SQL amounts may be returned as numeric strings.",
+            "example": 300
+          },
+          "status_name": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Preparing",
+              "Delivered",
+              "Cancelled"
+            ],
+            "description": "Takeaway displays Delivered as Collected in the customer interface."
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "Delivery",
+              "Takeaway",
+              null
+            ],
+            "nullable": true
+          },
+          "delivery_address": {
+            "type": "string",
+            "maxLength": 300,
+            "nullable": true,
+            "example": "Example street, area"
+          },
+          "contact_phone": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "example": "03000000000"
+          },
+          "payment_method": {
+            "type": "string",
+            "example": "Cash",
+            "nullable": true
+          },
+          "payment_status": {
+            "type": "string",
+            "example": "Pending",
+            "nullable": true
+          },
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Example Customer"
+          },
+          "items": {
+            "type": "string",
+            "nullable": true,
+            "example": "Burger × 2"
+          },
+          "status_id": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "payment_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1,
+            "nullable": true
+          }
+        },
+        "required": [
+          "order_id",
+          "customer_id",
+          "name",
+          "final_amount",
+          "status_id",
+          "status_name"
+        ]
+      },
+      "FeedbackRequest": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": false,
+            "example": "Great service!"
+          }
+        },
+        "required": [
+          "rating",
+          "comments"
+        ]
+      },
+      "OrderStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status_id": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "description": "1 Pending, 2 Preparing, 3 Delivered / Collected, 4 Cancelled",
+            "example": 2
+          }
+        },
+        "required": [
+          "status_id"
+        ]
+      },
+      "PaymentStatusRequest": {
+        "type": "object",
+        "properties": {
+          "payment_status": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Paid"
+            ]
+          }
+        },
+        "required": [
+          "payment_status"
+        ]
+      },
+      "FoodInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Test menu item"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Amount in PKR (whole rupees).",
+            "example": 300
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": false,
+            "example": "Freshly prepared"
+          },
+          "availability_status": {
+            "type": "string",
+            "enum": [
+              "Available",
+              "Unavailable"
+            ],
+            "example": "Available"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true,
+            "example": "/bitex-assets/food/burger.webp"
+          },
+          "category_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          }
+        },
+        "required": [
+          "name",
+          "price",
+          "description",
+          "availability_status",
+          "category_id"
+        ]
+      },
+      "ComboInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Test menu item"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Amount in PKR (whole rupees).",
+            "example": 300
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": false,
+            "example": "Freshly prepared"
+          },
+          "availability_status": {
+            "type": "string",
+            "enum": [
+              "Available",
+              "Unavailable"
+            ],
+            "example": "Available"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true,
+            "example": "/bitex-assets/food/burger.webp"
+          }
+        },
+        "required": [
+          "name",
+          "price",
+          "description",
+          "availability_status"
+        ]
+      },
+      "CategoryInput": {
+        "type": "object",
+        "properties": {
+          "category_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Dessert"
+          }
+        },
+        "required": [
+          "category_name"
+        ]
+      },
+      "PhotoResponse": {
+        "type": "object",
+        "properties": {
+          "image_url": {
+            "type": "string",
+            "example": "/bitex-assets/uploads/00000000-0000-4000-8000-000000000000.jpg"
+          }
+        },
+        "required": [
+          "image_url"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Food"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Combo"
+            }
+          }
+        },
+        "required": [
+          "food",
+          "categories",
+          "deals"
+        ]
+      },
+      "ReportRow": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2026-12-24",
+            "description": "Date (YYYY-MM-DD) or month (YYYY-MM)."
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order_value": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "PKR; large SQL amounts may be returned as numeric strings.",
+            "example": 300
+          },
+          "paid_value": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "PKR; large SQL amounts may be returned as numeric strings.",
+            "example": 300
+          }
+        }
+      },
+      "SalesReport": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "monthly"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRow"
+            }
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-24"
+          }
+        }
+      },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "stats": {
+            "type": "object",
+            "properties": {
+              "customers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "orders": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "order_value": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 0,
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                ],
+                "description": "PKR; large SQL amounts may be returned as numeric strings.",
+                "example": 300
+              },
+              "paid_value": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 0,
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                ],
+                "description": "PKR; large SQL amounts may be returned as numeric strings.",
+                "example": 300
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "preparing": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRow"
+            }
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status_name": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "nullable": true
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    }
+                  ],
+                  "description": "PKR; large SQL amounts may be returned as numeric strings.",
+                  "example": 300
+                },
+                "item_value": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "nullable": true
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    }
+                  ],
+                  "description": "PKR; large SQL amounts may be returned as numeric strings.",
+                  "example": 300
+                }
+              }
+            }
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "CustomerRecord": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "customer_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Example Customer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "example": "customer@example.invalid"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "example": "03000000000"
+          },
+          "account": {
+            "type": "string",
+            "enum": [
+              "No login",
+              "Active",
+              "Disabled"
+            ]
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order_value": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            ],
+            "description": "PKR; large SQL amounts may be returned as numeric strings.",
+            "example": 300
+          }
+        }
+      },
+      "FeedbackRecord": {
+        "type": "object",
+        "properties": {
+          "feedback_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+          },
+          "customer_name": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": false,
+            "example": "Example Customer"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Great service!"
+          },
+          "feedback_date": {
+            "type": "string",
+            "nullable": true,
+            "description": "Database-local date/time in YYYY-MM-DD HH:mm:ss format.",
+            "example": "2026-12-24 21:00:00"
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "database unavailable"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    },
+    "responses": {
+      "HTTP400": {
+        "description": "Invalid request data",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP401": {
+        "description": "Missing, expired or invalid login token / credentials",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP403": {
+        "description": "Account has the wrong role",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP404": {
+        "description": "Record or payment not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP409": {
+        "description": "Account or record already exists",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP413": {
+        "description": "Request body too large",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP429": {
+        "description": "Too many login/signup attempts",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "HTTP500": {
+        "description": "Server or database operation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      }
+    }
+  }
+}

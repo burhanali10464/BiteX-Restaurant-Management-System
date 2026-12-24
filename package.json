@@ -1,0 +1,29 @@
+{
+  "name": "bitex",
+  "version": "1.0.0",
+  "description": "BiteX restaurant ordering and management system",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test",
+    "admin": "node --env-file-if-exists=.env scripts/admin.js"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "express": "5.2.1",
+    "jsonwebtoken": "9.0.3",
+    "sequelize": "6.37.8",
+    "swagger-ui-express": "5.0.1",
+    "tedious": "20.6.0"
+  },
+  "overrides": {
+    "sequelize": {
+      "uuid": "11.1.1"
+    }
+  }
+}

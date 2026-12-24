@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BiteX | Restaurant Management Platform</title>
+    <link rel="stylesheet" href="/bitex-assets/style.css?v=clean1" />
+    <link rel="stylesheet" href="/bitex-assets/admin.css?v=clean1" />
+    <script defer src="/bitex-assets/admin.js?v=clean1"></script>
+    <script defer src="/bitex-assets/app.js?v=clean1"></script>
+  </head>
+  <body>
+    <main id="loading" class="loading">Opening BiteX…</main>
+    <main id="login" class="login" hidden>
+      <section class="intro">
+        <span class="eyebrow">RESTAURANT MANAGEMENT PLATFORM</span>
+        <h1>Good food.<br />Better <em>moments.</em></h1>
+        <p>Order your favourites, explore our menu and enjoy a simpler restaurant experience.</p>
+        <div class="intro-foot">Fresh choices · Easy ordering · One platform</div>
+      </section>
+      <section class="account">
+        <img
+          class="logo"
+          src="/bitex-assets/logo.webp"
+          alt="BiteX Restaurant Management Platform"
+        />
+        <h2 id="loginTitle">Welcome back</h2>
+        <p class="muted">Sign in to your BiteX account.</p>
+        <div class="tabs">
+          <button id="signInTab" class="active" type="button">Sign in</button
+          ><button id="signUpTab" type="button">Create account</button>
+        </div>
+        <form id="loginForm">
+          <label id="nameWrap" hidden
+            >Full name<input id="fullName" maxlength="100" autocomplete="name" /></label
+          ><label
+            >Email address<input
+              id="email"
+              type="email"
+              required
+              maxlength="255"
+              autocomplete="email"
+              placeholder="you@example.com" /></label
+          ><label
+            >Password<input
+              id="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+          /></label>
+          <p id="passwordHint" class="muted small" hidden>
+            At least 12 characters, maximum 72 UTF-8 bytes.
+          </p>
+          <button class="primary wide" id="loginSubmit">Sign in</button>
+          <p id="loginMessage" class="message" role="status"></p>
+        </form>
+        <p class="muted small">
+          Restaurant staff can sign in using their assigned administrator account.
+        </p>
+      </section>
+    </main>
+    <div id="workspace" hidden>
+      <header class="header">
+        <a id="homeLink" href="/login"
+          ><img class="nav-logo" src="/bitex-assets/logo.webp" alt="BiteX"
+        /></a>
+        <nav id="nav"></nav>
+        <div class="identity">
+          <span id="who"></span><button id="logout" class="outline">Sign out</button>
+        </div>
+      </header>
+      <main class="content">
+        <div id="notice" class="message" role="status"></div>
+        <div id="view"></div>
+      </main>
+      <footer>BiteX · Restaurant Management Platform</footer>
+    </div>
+  </body>
+</html>
