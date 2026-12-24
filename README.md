@@ -114,3 +114,44 @@ validation pass locally. Real SQL Server execution and browser verification
 must be tested on the existing Windows laptop before treating this release
 as final. Docker, public deployment and final CCP
 report are separate remaining tasks.
+
+## Docker Deployment
+
+BiteX supports Docker-based containerization.
+
+### Prerequisites
+- Docker Desktop with WSL 2
+- Microsoft SQL Server running on the host machine
+- Configured local .env file
+
+### Build Docker Image
+
+```powershell
+docker build -t bitex:1.0 .
+```
+
+### Run Docker Container
+
+```powershell
+docker run -d --name bitex-app -p 3000:3000 --mount "type=bind,source=$($PWD.Path)\.env,target=/app/.env,readonly" -e DB_HOST=host.docker.internal -e DB_TRUST_CERT=true bitex:1.0
+```
+
+### Verify Container
+
+```powershell
+docker ps
+docker logs bitex-app
+```
+
+### Application URLs
+
+- Website: http://localhost:3000
+- Swagger: http://localhost:3000/api-docs/
+- Health Check: http://localhost:3000/health
+
+### Security
+
+The .env file is excluded from GitHub and Docker images.
+Database credentials are provided through a read-only mount.
+Self-signed certificates are trusted for local development only.
+Production requires a trusted certificate.
